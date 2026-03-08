@@ -1,22 +1,24 @@
-const { getUser } = require("../../utils/economy");
-const { dataEmbed, COLORS } = require("../../utils/embeds");
+const { SlashCommandBuilder, EmbedBuilder } = require("discord.js");
+const os = require("os");
 
 module.exports = {
-  name: "stats",
-  aliases: [],
-  description: "View economy analytics",
-  module: "economy",
-  async execute(message, args, client) {
-    const user = await getUser(message.author.id);
+  data: new SlashCommandBuilder()
+    .setName("stats")
+    .setDescription("Display bot statistics"),
 
-    const embed = dataEmbed("GAMBLING_ANALYTICS", [
-      { name: "WINS", value: `📈 ${user.gambling.wins}`, inline: true },
-      { name: "LOSSES", value: `📉 ${user.gambling.losses}`, inline: true },
-      { name: "TOTAL_GAINED", value: `💵 ${user.gambling.totalWon.toLocaleString()}`, inline: true },
-      { name: "TOTAL_LOST", value: `💸 ${user.gambling.totalLost.toLocaleString()}`, inline: true },
-      { name: "WIN_RATIO", value: `🎯 ${((user.gambling.wins / (user.gambling.wins + user.gambling.losses || 1)) * 100).toFixed(1)}%`, inline: true },
-    ], COLORS.MAGENTA);
+  async execute(interaction) {
+    const embed = new EmbedBuilder()
+      .setTitle("📊 Bot Statistics")
+      .addFields(
+        { name: "Servers", value: `${interaction.client.guilds.cache.size}`, inline: true },
+        { name: "Users", value: `${interaction.client.users.cache.size}`, inline: true },
+        { name: "Memory Usage", value: `${(process.memoryUsage().heapUsed / 1024 / 1024).toFixed(2)} MB`, inline: true },
+        { name: "Platform", value: `${os.platform()}`, inline: true },
+        { name: "Node.js Version", value: `${process.version}`, inline: true }
+      )
+      .setColor("Blue")
+      .setTimestamp();
 
-    message.reply({ embeds: [embed] });
-  },
+    await interaction.reply({ embeds: [embed] });
+  }
 };
